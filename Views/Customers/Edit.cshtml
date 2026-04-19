@@ -1,0 +1,47 @@
+@model Customer
+@{
+    ViewData["Title"] = "Edit Customer";
+}
+
+<div class="page-title" style="margin-bottom: 2rem;">
+    <h1>Edit Customer</h1>
+    <p>Update customer information</p>
+</div>
+
+<div class="card" style="max-width: 640px;">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-group">
+            <label asp-for="FullName" class="form-label">Full Name</label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+            <input asp-for="PhoneNumber" class="form-control" />
+            <span asp-validation-for="PhoneNumber" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Email" class="form-label">Email (optional)</label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Address" class="form-label">Address (optional)</label>
+            <input asp-for="Address" class="form-control" />
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn">Update Customer</button>
+            <a href="/Customers" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,109 @@
+@model IEnumerable<RepairJob>
+@{
+    ViewData["Title"] = "Repair Jobs";
+    var statuses = ViewBag.Statuses as string[];
+}
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div class="page-title">
+        <h1>Repair Jobs</h1>
+        <p>Track and manage all repair jobs</p>
+    </div>
+    <a href="/RepairJobs/Create" class="btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        New Repair Job
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom: 1.5rem; padding: 1rem 1.5rem;">
+    <form method="get" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+        <div class="header-search" style="flex: 1; min-width: 180px; width: auto;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" name="search" value="@ViewBag.Search" placeholder="Search customer, device..." />
+        </div>
+        <select name="status" class="form-control" style="width: auto; padding: 0.6rem 0.75rem;">
+            <option value="">All Statuses</option>
+            @if (statuses != null)
+            {
+                @foreach (var s in statuses)
+                {
+                    <option value="@s" selected="@(ViewBag.StatusFilter == s)">@s</option>
+                }
+            }
+        </select>
+        <select name="technicianId" class="form-control" style="width: auto; padding: 0.6rem 0.75rem;">
+            <option value="">All Technicians</option>
+            @if (ViewBag.Technicians != null)
+            {
+                @foreach (var t in ViewBag.Technicians as List<ApplicationUser>)
+                {
+                    <option value="@t.Id" selected="@(ViewBag.TechnicianFilter == t.Id)">@t.FullName</option>
+                }
+            }
+        </select>
+        <input type="date" name="fromDate" value="@ViewBag.FromDate" class="form-control" style="width: auto; padding: 0.6rem 0.75rem;" placeholder="From" />
+        <input type="date" name="toDate" value="@ViewBag.ToDate" class="form-control" style="width: auto; padding: 0.6rem 0.75rem;" placeholder="To" />
+        <button type="submit" class="btn" style="padding: 0.6rem 1.25rem;">Filter</button>
+        @if (!string.IsNullOrEmpty(ViewBag.Search as string) || !string.IsNullOrEmpty(ViewBag.StatusFilter as string) || !string.IsNullOrEmpty(ViewBag.TechnicianFilter as string) || ViewBag.FromDate != null)
+        {
+            <a href="/RepairJobs" class="btn btn-secondary">Clear</a>
+        }
+    </form>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table" id="repairjobs-table">
+            <thead>
+                <tr>
+                    <th>Job #</th>
+                    <th>Customer</th>
+                    <th>Device</th>
+                    <th>Problem</th>
+                    <th>Status</th>
+                    <th>Technician</th>
+                    <th>Date</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 1rem; opacity: 0.4;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                            <p>No repair jobs found.</p>
+                        </td>
+                    </tr>
+                }
+                @foreach (var job in Model)
+                {
+                    var badgeClass = job.Status switch
+                    {
+                        "Completed" or "Delivered" => "bg-success",
+                        "In Progress" or "Diagnosing" => "bg-primary",
+                        "Waiting for Parts" => "bg-warning",
+                        "Received" => "bg-warning",
+                        _ => "bg-primary"
+                    };
+                    <tr>
+                        <td style="font-weight: 600; color: var(--primary-color);">#@job.Id</td>
+                        <td style="font-weight: 500;">@job.Device?.Customer?.FullName</td>
+                        <td style="color: var(--text-muted);">@job.Device?.Brand @job.Device?.Model</td>
+                        <td style="color: var(--text-muted); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">@job.ProblemDescription</td>
+                        <td><span class="badge @badgeClass">@job.Status</span></td>
+                        <td style="color: var(--text-muted);">@(job.Technician?.FullName ?? "Unassigned")</td>
+                        <td style="color: var(--text-muted); font-size: 0.9rem;">@job.CreatedAt.ToString("MMM d, yyyy")</td>
+                        <td style="text-align: right;">
+                            <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+                                <a href="/RepairJobs/Details/@job.Id" class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.85rem;">View</a>
+                                <a href="/RepairJobs/Edit/@job.Id" class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.85rem;">Edit</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

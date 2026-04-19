@@ -1,0 +1,52 @@
+@model Invoice
+@{
+    ViewData["Title"] = "Generate Invoice";
+}
+
+<div class="page-title" style="margin-bottom: 2rem;">
+    <h1>Generate Invoice</h1>
+    <p>Create a new invoice for a completed repair job</p>
+</div>
+
+<div class="card" style="max-width: 640px;">
+    <form asp-action="Create" method="post">
+        <div class="form-group">
+            <label asp-for="RepairJobId" class="form-label">Repair Job</label>
+            <select asp-for="RepairJobId" asp-items="@(ViewBag.RepairJobId as SelectList)" class="form-control">
+                <option value="">— Select a completed job —</option>
+            </select>
+            <span asp-validation-for="RepairJobId" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+            <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem;">Only completed jobs without an existing invoice are shown.</p>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="ServiceCharge" class="form-label">Service Charge (Rs.)</label>
+            <input asp-for="ServiceCharge" class="form-control" type="number" step="0.01" min="0" placeholder="0.00" />
+            <span asp-validation-for="ServiceCharge" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="PaymentStatus" class="form-label">Payment Status</label>
+            <select asp-for="PaymentStatus" class="form-control">
+                <option value="Pending">Pending</option>
+                <option value="Paid">Paid</option>
+            </select>
+        </div>
+
+        <div style="background: var(--bg-color); border-radius: var(--radius-md); padding: 1rem; margin-top: 0.5rem; margin-bottom: 1.5rem;">
+            <p style="color: var(--text-muted); font-size: 0.85rem;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 0.25rem;"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+                Parts total will be calculated automatically from the job's recorded parts.
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn">Generate Invoice</button>
+            <a href="/Invoices" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

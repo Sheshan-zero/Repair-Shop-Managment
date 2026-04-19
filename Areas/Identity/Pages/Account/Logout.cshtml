@@ -1,0 +1,24 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.LogoutModel
+@{
+    ViewData["Title"] = "Logged out";
+    Layout = "/Areas/Identity/Pages/_Layout.cshtml";
+}
+
+<div class="auth-card" style="text-align: center;">
+    <div class="auth-brand">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        <span>RepairApp</span>
+    </div>
+
+    <h1 class="auth-title">See You Later!</h1>
+    <p class="auth-subtitle">You have been successfully logged out.</p>
+
+    <a href="/Identity/Account/Login" class="btn" style="width: 100%; padding: 0.85rem; font-size: 1rem; margin-top: 1rem;">
+        Sign In Again
+    </a>
+</div>

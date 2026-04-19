@@ -1,0 +1,68 @@
+@model Appointment
+@{
+    ViewData["Title"] = "Book Appointment";
+}
+
+<div class="page-title" style="margin-bottom: 2rem;">
+    <h1>Book Appointment</h1>
+    <p>Schedule a repair slot for a customer</p>
+</div>
+
+<div class="card" style="max-width: 640px;">
+    <form asp-action="Create" method="post">
+        <div class="form-group">
+            <label asp-for="CustomerId" class="form-label">Customer</label>
+            <select asp-for="CustomerId" asp-items="@(ViewBag.CustomerId as SelectList)" class="form-control">
+                <option value="">— Select a customer —</option>
+            </select>
+            <span asp-validation-for="CustomerId" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+            <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem;">Customer not listed? <a href="/Customers/Create" style="color: var(--primary-color);">Add them first</a>.</p>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="DeviceType" class="form-label">Device Type</label>
+            <select asp-for="DeviceType" class="form-control">
+                <option value="">— Select type —</option>
+                <option value="Laptop">Laptop</option>
+                <option value="Desktop">Desktop</option>
+                <option value="Phone">Phone</option>
+                <option value="Tablet">Tablet</option>
+                <option value="Printer">Printer</option>
+                <option value="Other">Other</option>
+            </select>
+            <span asp-validation-for="DeviceType" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="ProblemSummary" class="form-label">Problem Description</label>
+            <textarea asp-for="ProblemSummary" class="form-control" rows="3" placeholder="Briefly describe the issue..."></textarea>
+            <span asp-validation-for="ProblemSummary" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+                <label asp-for="ScheduledDate" class="form-label">Date</label>
+                <input asp-for="ScheduledDate" class="form-control" type="date" />
+                <span asp-validation-for="ScheduledDate" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="TimeSlot" class="form-label">Time Slot</label>
+                <select asp-for="TimeSlot" class="form-control">
+                    <option value="Morning">Morning (9AM - 12PM)</option>
+                    <option value="Afternoon">Afternoon (12PM - 4PM)</option>
+                    <option value="Evening">Evening (4PM - 7PM)</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn">Book Appointment</button>
+            <a href="/Appointments" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

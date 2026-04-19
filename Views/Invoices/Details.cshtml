@@ -1,0 +1,122 @@
+@model Invoice
+@{
+    ViewData["Title"] = $"Invoice INV-{Model.Id:D4}";
+}
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div class="page-title">
+        <h1>Invoice <span style="color: var(--primary-color);">INV-@Model.Id.ToString("D4")</span></h1>
+        <p>Generated on @Model.GeneratedAt.ToString("MMMM d, yyyy")</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem; align-items: center;">
+        <span class="badge @(Model.PaymentStatus == "Paid" ? "bg-success" : "bg-warning")" style="font-size: 0.9rem; padding: 0.5rem 1rem;">@Model.PaymentStatus</span>
+        @if (Model.PaymentStatus == "Pending")
+        {
+            <form asp-action="MarkPaid" asp-route-id="@Model.Id" method="post" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn" style="background-color: var(--success-color);">Mark as Paid</button>
+            </form>
+        }
+        <a href="/Invoices" class="btn btn-secondary">Back</a>
+        <button onclick="window.print()" class="btn" style="background: #06b6d4;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:0.25rem;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Print / PDF
+        </button>
+    </div>
+</div>
+
+<!-- Invoice Card (Printable Style) -->
+<div class="card" style="max-width: 800px;">
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-color)" stroke-width="2" style="vertical-align: middle; margin-right: 0.25rem;"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                RepairApp
+            </h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Computer Repair Shop</p>
+        </div>
+        <div style="text-align: right;">
+            <p style="font-size: 1.5rem; font-weight: 700; color: var(--primary-color);">INV-@Model.Id.ToString("D4")</p>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">@Model.GeneratedAt.ToString("MMMM d, yyyy")</p>
+        </div>
+    </div>
+
+    <!-- Customer Info -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        <div>
+            <h3 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem;">Bill To</h3>
+            <p style="font-weight: 600; font-size: 1.1rem;">@Model.RepairJob.Device.Customer.FullName</p>
+            <p style="color: var(--text-muted);">@Model.RepairJob.Device.Customer.PhoneNumber</p>
+            @if (!string.IsNullOrEmpty(Model.RepairJob.Device.Customer.Email))
+            {
+                <p style="color: var(--text-muted);">@Model.RepairJob.Device.Customer.Email</p>
+            }
+        </div>
+        <div>
+            <h3 style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem;">Repair Details</h3>
+            <p style="font-weight: 500;">Job #@Model.RepairJobId</p>
+            <p style="color: var(--text-muted);">@Model.RepairJob.Device.Brand @Model.RepairJob.Device.Model (@Model.RepairJob.Device.DeviceType)</p>
+            <p style="color: var(--text-muted);">@Model.RepairJob.ProblemDescription</p>
+        </div>
+    </div>
+
+    <!-- Line Items -->
+    <table class="table" style="margin-bottom: 1.5rem;">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th style="text-align: right;">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="font-weight: 500;">Service Charge</td>
+                <td>1</td>
+                <td>Rs.@Model.ServiceCharge.ToString("N2")</td>
+                <td style="text-align: right; font-weight: 500;">Rs.@Model.ServiceCharge.ToString("N2")</td>
+            </tr>
+            @if (Model.RepairJob.JobParts.Any())
+            {
+                @foreach (var jp in Model.RepairJob.JobParts)
+                {
+                    <tr>
+                        <td style="font-weight: 500;">@jp.SparePart.Name</td>
+                        <td>@jp.Quantity</td>
+                        <td>Rs.@jp.UnitPrice.ToString("N2")</td>
+                        <td style="text-align: right; font-weight: 500;">Rs.@((jp.Quantity * jp.UnitPrice).ToString("N2"))</td>
+                    </tr>
+                }
+            }
+            else if (Model.PartsTotal > 0)
+            {
+                <tr>
+                    <td style="font-weight: 500;">Parts</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td style="text-align: right; font-weight: 500;">Rs.@Model.PartsTotal.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Totals -->
+    <div style="display: flex; justify-content: flex-end;">
+        <div style="width: 300px;">
+            <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; color: var(--text-muted);">
+                <span>Service Charge</span>
+                <span>Rs.@Model.ServiceCharge.ToString("N2")</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; color: var(--text-muted);">
+                <span>Parts Total</span>
+                <span>Rs.@Model.PartsTotal.ToString("N2")</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-top: 2px solid var(--border-color); margin-top: 0.5rem;">
+                <span style="font-weight: 700; font-size: 1.15rem;">Total Due</span>
+                <span style="font-weight: 700; font-size: 1.15rem; color: var(--primary-color);">Rs.@Model.TotalAmount.ToString("N2")</span>
+            </div>
+        </div>
+    </div>
+</div>

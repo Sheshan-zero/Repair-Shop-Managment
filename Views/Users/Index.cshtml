@@ -1,0 +1,118 @@
+@model IEnumerable<UserViewModel>
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div class="page-title">
+        <h1>User Management</h1>
+        <p>Manage staff accounts and role assignments</p>
+    </div>
+    <a href="/Users/Create" class="btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+        Add User
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success-color); border-radius: var(--radius-md); padding: 1rem 1.5rem; margin-bottom: 1.5rem; color: var(--success-color); display: flex; align-items: center; gap: 0.75rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger-color); border-radius: var(--radius-md); padding: 1rem 1.5rem; margin-bottom: 1.5rem; color: var(--danger-color); display: flex; align-items: center; gap: 0.75rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4M12 16h.01"></path></svg>
+        @TempData["Error"]
+    </div>
+}
+
+<!-- Quick Stats -->
+<div class="stats-grid" style="margin-bottom: 1.5rem;">
+    @{
+        var total = Model.Count();
+        var admins = Model.Count(u => u.Role == "Admin");
+        var technicians = Model.Count(u => u.Role == "Technician");
+        var receptionists = Model.Count(u => u.Role == "Receptionist");
+    }
+    <div class="card" style="padding: 1.25rem;">
+        <h3 style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Total Users</h3>
+        <p style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem;">@total</p>
+    </div>
+    <div class="card" style="padding: 1.25rem;">
+        <h3 style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Admins</h3>
+        <p style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem; color: var(--primary-color);">@admins</p>
+    </div>
+    <div class="card" style="padding: 1.25rem;">
+        <h3 style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Technicians</h3>
+        <p style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem; color: var(--success-color);">@technicians</p>
+    </div>
+    <div class="card" style="padding: 1.25rem;">
+        <h3 style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Receptionists</h3>
+        <p style="font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem; color: var(--warning-color);">@receptionists</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table" id="users-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 1rem; opacity: 0.4;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                            <p>No users found.</p>
+                        </td>
+                    </tr>
+                }
+                @foreach (var user in Model)
+                {
+                    var roleBadge = user.Role switch
+                    {
+                        "Admin" => "bg-primary",
+                        "Technician" => "bg-success",
+                        "Receptionist" => "bg-warning",
+                        _ => "bg-primary"
+                    };
+                    <tr>
+                        <td style="font-weight: 500;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-color), #8b5cf6); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem;">
+                                    @user.FullName.Substring(0, 1).ToUpper()
+                                </div>
+                                @user.FullName
+                            </div>
+                        </td>
+                        <td style="color: var(--text-muted);">@user.Email</td>
+                        <td><span class="badge @roleBadge">@user.Role</span></td>
+                        <td style="text-align: right;">
+                            @if (user.Email != User.Identity?.Name)
+                            {
+                                <form asp-action="Delete" asp-route-id="@user.Id" method="post" onsubmit="return confirm('Are you sure you want to delete this user?');" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.85rem; color: var(--danger-color);">Delete</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="badge bg-primary" style="font-size: 0.75rem;">You</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

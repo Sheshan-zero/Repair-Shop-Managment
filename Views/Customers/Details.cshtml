@@ -1,0 +1,87 @@
+@model Customer
+@{
+    ViewData["Title"] = "Customer Details";
+}
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div class="page-title">
+        <h1>@Model.FullName</h1>
+        <p>Customer profile &amp; device history</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+        <a href="/Customers/Edit/@Model.Id" class="btn btn-secondary">Edit</a>
+        <a href="/Customers" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;">
+    <!-- Customer Info Card -->
+    <div class="card">
+        <h2 style="font-size: 1.1rem; margin-bottom: 1.5rem;">Contact Information</h2>
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+            <div>
+                <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">Phone</span>
+                <span style="font-weight: 500;">@Model.PhoneNumber</span>
+            </div>
+            <div>
+                <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">Email</span>
+                <span style="font-weight: 500;">@(Model.Email ?? "Not provided")</span>
+            </div>
+            <div>
+                <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">Address</span>
+                <span style="font-weight: 500;">@(Model.Address ?? "Not provided")</span>
+            </div>
+            <div>
+                <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">Total Devices</span>
+                <span class="badge bg-primary">@Model.Devices.Count registered</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Devices & Repair History -->
+    <div class="card">
+        <h2 style="font-size: 1.1rem; margin-bottom: 1.5rem;">Devices &amp; Repair History</h2>
+        @if (!Model.Devices.Any())
+        {
+            <p style="color: var(--text-muted); text-align: center; padding: 2rem 0;">No devices registered for this customer.</p>
+        }
+        else
+        {
+            @foreach (var device in Model.Devices)
+            {
+                <div style="border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                        <div>
+                            <span style="font-weight: 600;">@device.Brand @device.Model</span>
+                            <span class="badge bg-primary" style="margin-left: 0.5rem;">@device.DeviceType</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(device.SerialNumber))
+                        {
+                            <span style="color: var(--text-muted); font-size: 0.85rem;">S/N: @device.SerialNumber</span>
+                        }
+                    </div>
+                    @if (device.RepairJobs.Any())
+                    {
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                            @foreach (var job in device.RepairJobs)
+                            {
+                                var badgeClass = job.Status switch
+                                {
+                                    "Completed" or "Delivered" => "bg-success",
+                                    "In Progress" or "Diagnosing" => "bg-primary",
+                                    "Waiting for Parts" => "bg-warning",
+                                    _ => "bg-primary"
+                                };
+                                <a href="/RepairJobs/Details/@job.Id" class="badge @badgeClass" style="text-decoration: none;">@job.Status — @job.CreatedAt.ToString("MMM d")</a>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <span style="color: var(--text-muted); font-size: 0.85rem;">No repairs yet</span>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>

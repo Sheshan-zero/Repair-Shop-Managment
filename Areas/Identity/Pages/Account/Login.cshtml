@@ -1,0 +1,51 @@
+@page
+@model Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal.LoginModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "/Areas/Identity/Pages/_Layout.cshtml";
+}
+
+<div class="auth-card">
+    <div class="auth-brand">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        <span>RepairApp</span>
+    </div>
+    
+    <h1 class="auth-title">Welcome Back</h1>
+    <p class="auth-subtitle">Sign in to manage your repair shop</p>
+
+    <form id="account" method="post">
+        <div asp-validation-summary="ModelOnly" style="color: var(--danger-color); font-size: 0.85rem; margin-bottom: 1rem;"></div>
+
+        <div class="form-group">
+            <label asp-for="Input.Email" class="form-label">Email</label>
+            <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="admin@repairshop.com" />
+            <span asp-validation-for="Input.Email" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Input.Password" class="form-label">Password</label>
+            <input asp-for="Input.Password" class="form-control" autocomplete="current-password" placeholder="••••••••" />
+            <span asp-validation-for="Input.Password" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <label style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">
+                <input asp-for="Input.RememberMe" style="accent-color: var(--primary-color);" />
+                Remember me
+            </label>
+        </div>
+
+        <button id="login-submit" type="submit" class="btn" style="width: 100%; padding: 0.85rem; font-size: 1rem;">
+            Sign In
+        </button>
+    </form>
+
+    <div class="auth-footer">
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Contact your administrator for account access.</span>
+    </div>
+</div>

@@ -1,0 +1,45 @@
+@model Customer
+@{
+    ViewData["Title"] = "Add Customer";
+}
+
+<div class="page-title" style="margin-bottom: 2rem;">
+    <h1>Add Customer</h1>
+    <p>Enter the customer's details below</p>
+</div>
+
+<div class="card" style="max-width: 640px;">
+    <form asp-action="Create" method="post">
+        <div class="form-group">
+            <label asp-for="FullName" class="form-label">Full Name</label>
+            <input asp-for="FullName" class="form-control" placeholder="e.g. John Smith" />
+            <span asp-validation-for="FullName" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+            <input asp-for="PhoneNumber" class="form-control" placeholder="e.g. 555-123-4567" />
+            <span asp-validation-for="PhoneNumber" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Email" class="form-label">Email (optional)</label>
+            <input asp-for="Email" class="form-control" placeholder="e.g. john@example.com" />
+            <span asp-validation-for="Email" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Address" class="form-label">Address (optional)</label>
+            <input asp-for="Address" class="form-control" placeholder="e.g. 123 Main St, City" />
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn">Save Customer</button>
+            <a href="/Customers" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

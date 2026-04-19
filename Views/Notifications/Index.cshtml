@@ -1,0 +1,66 @@
+@model IEnumerable<Notification>
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div class="page-title">
+        <h1>Notifications</h1>
+        <p>Your alerts and updates</p>
+    </div>
+    <form asp-action="MarkAllRead" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Mark All Read
+        </button>
+    </form>
+</div>
+
+<div class="card">
+    @if (!Model.Any())
+    {
+        <div style="text-align: center; padding: 4rem; color: var(--text-muted);">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 1rem; opacity: 0.4;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <p>No notifications yet.</p>
+        </div>
+    }
+    else
+    {
+        <div style="display: flex; flex-direction: column;">
+            @foreach (var n in Model)
+            {
+                var iconColor = n.Type switch {
+                    "Success" => "var(--success-color)",
+                    "Warning" => "var(--warning-color)",
+                    "Alert" => "var(--danger-color)",
+                    _ => "var(--primary-color)"
+                };
+                var bgStyle = n.IsRead ? "" : "background: rgba(99, 102, 241, 0.04);";
+                <div style="display: flex; align-items: flex-start; gap: 1rem; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); @bgStyle">
+                    <div style="width: 10px; height: 10px; border-radius: 50%; background: @(n.IsRead ? "transparent" : iconColor); margin-top: 0.4rem; flex-shrink: 0;"></div>
+                    <div style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <p style="font-weight: @(n.IsRead ? "400" : "600"); margin-bottom: 0.25rem;">@n.Title</p>
+                                <p style="color: var(--text-muted); font-size: 0.9rem;">@n.Message</p>
+                            </div>
+                            <span style="color: var(--text-muted); font-size: 0.8rem; white-space: nowrap; margin-left: 1rem;">@n.CreatedAt.ToString("MMM d, h:mm tt")</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(n.Link))
+                        {
+                            <a href="@n.Link" style="color: var(--primary-color); font-size: 0.85rem; text-decoration: none; font-weight: 500;">View →</a>
+                        }
+                    </div>
+                    @if (!n.IsRead)
+                    {
+                        <form asp-action="MarkRead" asp-route-id="@n.Id" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">Dismiss</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,56 @@
+@model RepairJob
+@{
+    ViewData["Title"] = "New Repair Job";
+}
+
+<div class="page-title" style="margin-bottom: 2rem;">
+    <h1>New Repair Job</h1>
+    <p>Create a new service ticket for a customer device</p>
+</div>
+
+<div class="card" style="max-width: 700px;">
+    <form asp-action="Create" method="post">
+        <div class="form-group">
+            <label asp-for="DeviceId" class="form-label">Customer Device</label>
+            <select asp-for="DeviceId" asp-items="@(ViewBag.DeviceId as SelectList)" class="form-control">
+                <option value="">— Select a device —</option>
+            </select>
+            <span asp-validation-for="DeviceId" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+            <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem;">Don't see the device? <a href="/Customers/Create" style="color: var(--primary-color);">Register the customer first</a>.</p>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="ProblemDescription" class="form-label">Problem Description</label>
+            <textarea asp-for="ProblemDescription" class="form-control" rows="4" placeholder="Describe the issue reported by the customer..."></textarea>
+            <span asp-validation-for="ProblemDescription" style="color: var(--danger-color); font-size: 0.85rem;"></span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+                <label asp-for="Status" class="form-label">Status</label>
+                <select asp-for="Status" asp-items="@(ViewBag.Statuses as SelectList)" class="form-control"></select>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="TechnicianId" class="form-label">Assign Technician</label>
+                <select asp-for="TechnicianId" asp-items="@(ViewBag.TechnicianId as SelectList)" class="form-control">
+                    <option value="">— Unassigned —</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="EstimatedCost" class="form-label">Estimated Cost (Rs.)</label>
+            <input asp-for="EstimatedCost" class="form-control" type="number" step="0.01" min="0" placeholder="0.00" />
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn">Create Job</button>
+            <a href="/RepairJobs" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
